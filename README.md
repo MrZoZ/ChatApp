@@ -57,11 +57,13 @@ cmd/server/        starts the server and handles Ctrl+C
 cmd/client/        command-line client (not written yet)
 protocol/          Encode and Parse for the line format
 models/            all data structs
-server/            Run(ctx, addr) wires everything together
-server/hub/        keeps track of connected clients and broadcasts
-server/services/   chat rules: join, send a message, leave
-server/controllers/  routes a parsed frame to the service
-server/tcp/        listener and one session per connection
+server/            the server package, one file per job:
+  server.go          Run(ctx, addr) wires everything together
+  hub.go             keeps track of connected clients and broadcasts
+  chat_service.go    chat rules: join, send a message, leave
+  chat_controller.go routes a parsed frame to the service
+  listener.go        accepts connections
+  session.go         one session per connection
 client/            client code (not written yet)
 docker/            empty folders for MongoDB and NATS, planned for later
 ```

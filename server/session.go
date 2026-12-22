@@ -1,4 +1,4 @@
-package tcp
+package server
 
 import (
 	"bufio"
@@ -8,7 +8,6 @@ import (
 
 	"chatserver/models"
 	"chatserver/protocol"
-	"chatserver/server/controllers"
 )
 
 // NewSession creates a session for one connection.
@@ -33,7 +32,7 @@ func Serve(session *models.Session) {
 	}()
 
 	readLoop(session)
-	controllers.Disconnect(session.Controller, session.Client)
+	Disconnect(session.Controller, session.Client)
 
 	close(stop)
 	<-finished
@@ -49,7 +48,7 @@ func readLoop(session *models.Session) {
 			log.Printf("bad frame from %s: %v", session.Conn.RemoteAddr(), err)
 			continue
 		}
-		if err := controllers.Handle(session.Controller, session.Client, frame); err != nil {
+		if err := Handle(session.Controller, session.Client, frame); err != nil {
 			log.Printf("rejected frame from %s: %v", session.Conn.RemoteAddr(), err)
 		}
 		if frame.Kind == protocol.KindExit {

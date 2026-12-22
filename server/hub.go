@@ -1,12 +1,12 @@
-package hub
+package server
 
 import (
 	"chatserver/models"
 	"context"
 )
 
-// New creates a hub.
-func New() *models.Hub {
+// NewHub creates a hub.
+func NewHub() *models.Hub {
 
 	return &models.Hub{
 		Clients:    make(map[*models.Client]bool),
@@ -25,8 +25,8 @@ func remove(chatHub *models.Hub, client *models.Client) {
 	}
 }
 
-// Run handles register, unregister and broadcast until ctx is done.
-func Run(ctx context.Context, chatHub *models.Hub) {
+// RunHub handles register, unregister and broadcast until ctx is done.
+func RunHub(ctx context.Context, chatHub *models.Hub) {
 	for {
 		select {
 		case client := <-chatHub.Register:
