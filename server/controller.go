@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"chatserver/models"
+	servermodels "chatserver/models/server"
 	"chatserver/protocol"
 )
 
@@ -12,13 +13,13 @@ var (
 	ErrAlreadyJoined = errors.New("controller: already joined")
 )
 
-// NewChatController creates the controller around the service.
-func NewChatController(service *models.ChatService) *models.ChatController {
-	return &models.ChatController{Service: service}
+// NewController creates the controller around the service.
+func NewController(service *servermodels.Service) *servermodels.Controller {
+	return &servermodels.Controller{Service: service}
 }
 
 // Handle routes one parsed frame from a client to the service.
-func Handle(controller *models.ChatController, client *models.Client, frame models.Frame) error {
+func Handle(controller *servermodels.Controller, client *servermodels.Client, frame models.Frame) error {
 	switch frame.Kind {
 
 	case protocol.KindJoin:
@@ -44,7 +45,7 @@ func Handle(controller *models.ChatController, client *models.Client, frame mode
 }
 
 // Disconnect removes the client once; calling it again does nothing.
-func Disconnect(controller *models.ChatController, client *models.Client) {
+func Disconnect(controller *servermodels.Controller, client *servermodels.Client) {
 	if client.User == "" {
 		return
 	}
