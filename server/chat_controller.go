@@ -1,11 +1,10 @@
-package controllers
+package server
 
 import (
 	"errors"
 
 	"chatserver/models"
 	"chatserver/protocol"
-	"chatserver/server/services"
 )
 
 var (
@@ -27,13 +26,13 @@ func Handle(controller *models.ChatController, client *models.Client, frame mode
 			return ErrAlreadyJoined
 		}
 		client.User = frame.User
-		services.Join(controller.Service, client)
+		Join(controller.Service, client)
 
 	case protocol.KindMsg:
 		if client.User == "" {
 			return ErrNotJoined
 		}
-		services.SendMessage(controller.Service, client.User, frame.Text)
+		SendMessage(controller.Service, client.User, frame.Text)
 
 	case protocol.KindExit:
 		Disconnect(controller, client)
@@ -49,6 +48,6 @@ func Disconnect(controller *models.ChatController, client *models.Client) {
 	if client.User == "" {
 		return
 	}
-	services.Leave(controller.Service, client)
+	Leave(controller.Service, client)
 	client.User = ""
 }
