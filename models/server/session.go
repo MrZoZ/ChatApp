@@ -1,9 +1,9 @@
-package models
+package server
 
 import "net"
 
 type Session struct {
 	Conn       net.Conn
 	Client     *Client
-	Controller *ChatController
+	Controller *Controller
 }

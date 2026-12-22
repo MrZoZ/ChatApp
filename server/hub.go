@@ -1,23 +1,23 @@
 package server
 
 import (
-	"chatserver/models"
+	servermodels "chatserver/models/server"
 	"context"
 )
 
 // NewHub creates a hub.
-func NewHub() *models.Hub {
+func NewHub() *servermodels.Hub {
 
-	return &models.Hub{
-		Clients:    make(map[*models.Client]bool),
-		Register:   make(chan *models.Client),
-		Unregister: make(chan *models.Client),
+	return &servermodels.Hub{
+		Clients:    make(map[*servermodels.Client]bool),
+		Register:   make(chan *servermodels.Client),
+		Unregister: make(chan *servermodels.Client),
 		Broadcast:  make(chan string, 64),
 	}
 }
 
 // Delete a client and closes its channel.
-func remove(chatHub *models.Hub, client *models.Client) {
+func remove(chatHub *servermodels.Hub, client *servermodels.Client) {
 
 	if chatHub.Clients[client] {
 		delete(chatHub.Clients, client)
@@ -26,7 +26,7 @@ func remove(chatHub *models.Hub, client *models.Client) {
 }
 
 // RunHub handles register, unregister and broadcast until ctx is done.
-func RunHub(ctx context.Context, chatHub *models.Hub) {
+func RunHub(ctx context.Context, chatHub *servermodels.Hub) {
 	for {
 		select {
 		case client := <-chatHub.Register:

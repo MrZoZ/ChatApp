@@ -1,4 +1,4 @@
-package models
+package server
 
 type Hub struct {
 	Clients    map[*Client]bool

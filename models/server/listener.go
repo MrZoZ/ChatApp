@@ -1,6 +1,6 @@
-package models
+package server
 
 type Listener struct {
 	Addr       string
-	Controller *ChatController
+	Controller *Controller
 }

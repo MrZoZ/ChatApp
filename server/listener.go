@@ -7,11 +7,11 @@ import (
 	"net"
 	"sync"
 
-	"chatserver/models"
+	servermodels "chatserver/models/server"
 )
 
 // Listen accepts connections until ctx is done, then waits for every session to finish.
-func Listen(ctx context.Context, listener *models.Listener) error {
+func Listen(ctx context.Context, listener *servermodels.Listener) error {
 	netListener, err := net.Listen("tcp", listener.Addr)
 	if err != nil {
 		return err
@@ -47,7 +47,7 @@ func Listen(ctx context.Context, listener *models.Listener) error {
 }
 
 // serveConn runs one session and closes its connection when ctx is done.
-func serveConn(ctx context.Context, conn net.Conn, controller *models.ChatController) {
+func serveConn(ctx context.Context, conn net.Conn, controller *servermodels.Controller) {
 	finished := make(chan struct{})
 	defer close(finished)
 

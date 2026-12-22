@@ -6,21 +6,21 @@ import (
 	"log"
 	"net"
 
-	"chatserver/models"
+	servermodels "chatserver/models/server"
 	"chatserver/protocol"
 )
 
 // NewSession creates a session for one connection.
-func NewSession(conn net.Conn, controller *models.ChatController) *models.Session {
-	return &models.Session{
+func NewSession(conn net.Conn, controller *servermodels.Controller) *servermodels.Session {
+	return &servermodels.Session{
 		Conn:       conn,
-		Client:     &models.Client{Send: make(chan string, 16)},
+		Client:     &servermodels.Client{Send: make(chan string, 16)},
 		Controller: controller,
 	}
 }
 
 // Serve runs the session until the connection ends.
-func Serve(session *models.Session) {
+func Serve(session *servermodels.Session) {
 	defer session.Conn.Close()
 
 	stop := make(chan struct{})
@@ -39,7 +39,7 @@ func Serve(session *models.Session) {
 }
 
 // readLoop reads lines, parses them and hands the frames to the controller.
-func readLoop(session *models.Session) {
+func readLoop(session *servermodels.Session) {
 	scanner := bufio.NewScanner(session.Conn)
 
 	for scanner.Scan() {
@@ -58,7 +58,7 @@ func readLoop(session *models.Session) {
 }
 
 // writeLoop writes every line from client.Send to the connection.
-func writeLoop(session *models.Session, stop <-chan struct{}) {
+func writeLoop(session *servermodels.Session, stop <-chan struct{}) {
 	for {
 		select {
 		case line, ok := <-session.Client.Send:

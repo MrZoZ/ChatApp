@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"chatserver/models"
+	servermodels "chatserver/models/server"
 )
 
 // Run wires everything together and serves until ctx is done.
@@ -18,11 +18,11 @@ func Run(ctx context.Context, addr string) error {
 		close(hubDone)
 	}()
 
-	service := NewChatService(chatHub)
-	controller := NewChatController(service)
+	service := NewService(chatHub)
+	controller := NewController(service)
 
 	log.Printf("chat server listening on %s", addr)
-	err := Listen(ctx, &models.Listener{Addr: addr, Controller: controller})
+	err := Listen(ctx, &servermodels.Listener{Addr: addr, Controller: controller})
 
 	// Sessions are finished by now, so it is safe to stop the hub.
 	stopHub()
