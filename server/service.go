@@ -17,7 +17,7 @@ func announce(service *servermodels.Service, kind, user string) {
 	service.Hub.Broadcast <- protocol.Encode(models.Frame{Kind: kind, User: user})
 }
 
-// Add the client to the hub and yse7 eh 7d dakhal.
+// Add the client to the hub and yse7 7d dakhal.
 func Join(service *servermodels.Service, client *servermodels.Client) {
 	service.Hub.Register <- client
 	announce(service, protocol.KindJoin, client.User)

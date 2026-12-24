@@ -24,7 +24,7 @@ func Run(ctx context.Context, addr string) error {
 	log.Printf("chat server listening on %s", addr)
 	err := Listen(ctx, &servermodels.Listener{Addr: addr, Controller: controller})
 
-	// Sessions are finished by now, so it is safe to stop the hub.
+	// Sessions done + Stop
 	stopHub()
 	<-hubDone
 	log.Println("server stopped")
