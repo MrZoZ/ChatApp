@@ -15,7 +15,15 @@ go run ./cmd/server
 
 It listens on port `9000`. Press Ctrl+C to stop it.
 
-## Try it
+## Run the client
+
+```
+go run ./cmd/client alice
+```
+
+Type a message and press Enter. Type `/quit` to leave.
+
+## Try it with nc
 
 Open two more terminals and connect to the server with `nc`.
 
@@ -54,7 +62,7 @@ Rules:
 
 ```
 cmd/server/        starts the server and handles Ctrl+C
-cmd/client/        command-line client (not written yet)
+cmd/client/        command-line client
 protocol/          Encode and Parse for the line format
 models/            data structs (Frame for the protocol)
 models/server/     data structs used by the server
@@ -65,7 +73,7 @@ server/            the server package, one file per job:
   controller.go      routes a parsed frame to the service
   listener.go        accepts connections
   session.go         one session per connection
-client/            client code (not written yet)
+client/            client code: connection and terminal input/output
 docker/            empty folders for MongoDB and NATS, planned for later
 ```
 
@@ -79,5 +87,5 @@ go vet ./...
 ## Status
 
 - Server: done.
-- Client: not written yet. Use `nc` for now.
+- Client: done.
 - MongoDB (history) and NATS: planned, not started.
