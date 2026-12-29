@@ -4,13 +4,11 @@ import (
 	"bufio"
 	"fmt"
 	"io"
-	"net"
 
 	"chatserver/models"
-	"chatserver/protocol"
 )
 
-func readInput(in io.Reader, conn net.Conn, user string) error {
+func readInput(in io.Reader, server, user string) error {
 	scanner := bufio.NewScanner(in)
 	for scanner.Scan() {
 		text := scanner.Text()
@@ -20,20 +18,20 @@ func readInput(in io.Reader, conn net.Conn, user string) error {
 		if text == "" {
 			continue
 		}
-		if err := send(conn, models.Frame{Kind: protocol.KindMsg, User: user, Text: text}); err != nil {
+		if err := send(server, models.Message{User: user, Text: text}); err != nil {
 			return err
 		}
 	}
-	return send(conn, models.Frame{Kind: protocol.KindExit, User: user})
+	return scanner.Err()
 }
 
-func show(out io.Writer, frame models.Frame) {
-	switch frame.Kind {
-	case protocol.KindJoin:
-		fmt.Fprintf(out, "* %s joined\n", frame.User)
-	case protocol.KindMsg:
-		fmt.Fprintf(out, "%s: %s\n", frame.User, frame.Text)
-	case protocol.KindExit:
-		fmt.Fprintf(out, "* %s left\n", frame.User)
+func show(out io.Writer, message models.Message) {
+	switch message.Type {
+	case models.TypeJoin:
+		fmt.Fprintf(out, "* %s joined\n", message.User)
+	case models.TypeMsg:
+		fmt.Fprintf(out, "%s: %s\n", message.User, message.Text)
+	case models.TypeExit:
+		fmt.Fprintf(out, "* %s left\n", message.User)
 	}
 }

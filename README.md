@@ -1,11 +1,10 @@
 # ChatApp
 
-A simple TCP group chat server written in Go. No WebSocket, just plain TCP and one text line per message.
+A simple group chat written in Go over plain HTTP, using only the standard library.
 
 ## Requirements
 
 - Go 1.26 or newer
-- `nc` (netcat) to try it out
 
 ## Run the server
 
@@ -23,58 +22,34 @@ go run ./cmd/client alice
 
 Type a message and press Enter. Type `/quit` to leave.
 
-## Try it with nc
+## API
 
-Open two more terminals and connect to the server with `nc`.
+| Request | Meaning | Success | Errors |
+|---|---|---|---|
+| `GET /events?user=alice` | alice joins and receives the chat | `200`, event stream | `400` invalid name, `409` name taken |
+| `POST /messages` with `{"user":"alice","text":"hello"}` | alice sends a message | `204` | `400` bad body, `403` not joined, `413` body over 4 KB |
 
-Terminal 2:
-```
-nc localhost 9000
-join|alice
-msg|alice|hi bob
-```
+Each event is a `data:` line holding JSON, followed by a blank line:
 
-Terminal 3:
 ```
-nc localhost 9000
-join|bob
-msg|bob|hey alice
+data: {"type":"msg","user":"alice","text":"hello","time":"2026-12-29T18:00:00Z"}
 ```
 
-Everything either of them sends is shown to both. To leave, type `exit|alice` (or `exit|bob`).
-
-## Protocol
-
-One frame per line. A line ends with `\n`.
-
-| Frame | Format | Meaning |
-|---|---|---|
-| join | `join\|alice` | alice enters the chat |
-| msg | `msg\|alice\|hello everyone` | alice sends a message |
-| exit | `exit\|alice` | alice leaves the chat |
-
-Rules:
-- Send `join` first. Messages before `join` are rejected.
-- The message text may contain `|`. The username may not.
-- Bad lines are logged by the server and ignored.
+`type` is `join`, `msg` or `exit`. Lines starting with `:` are keep-alives and can be ignored.
 
 ## Project layout
 
 ```
 cmd/server/        starts the server and handles Ctrl+C
 cmd/client/        command-line client
-protocol/          Encode and Parse for the line format
-models/            data structs (Frame for the protocol)
+models/            data structs shared by server and client (Message)
 models/server/     data structs used by the server
 server/            the server package, one file per job:
   server.go          Run(ctx, addr) wires everything together
-  hub.go             keeps track of connected clients and broadcasts
+  controller.go      HTTP routes and handlers
   service.go         chat rules: join, send a message, leave
-  controller.go      routes a parsed frame to the service
-  listener.go        accepts connections
-  session.go         one session per connection
-client/            client code: connection and terminal input/output
-docker/            empty folders for MongoDB and NATS, planned for later
+  hub.go             keeps track of connected clients and broadcasts
+client/            client code: HTTP requests and terminal input/output
 ```
 
 ## Build
@@ -88,4 +63,3 @@ go vet ./...
 
 - Server: done.
 - Client: done.
-- MongoDB (history) and NATS: planned, not started.

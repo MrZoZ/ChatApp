@@ -2,10 +2,14 @@ package server
 
 import (
 	"context"
+	"errors"
 	"log"
-
-	servermodels "chatserver/models/server"
+	"net"
+	"net/http"
+	"time"
 )
+
+const shutdownTimeout = 15 * time.Second
 
 // Run wires everything together and serves until ctx is done.
 func Run(ctx context.Context, addr string) error {
@@ -17,16 +21,33 @@ func Run(ctx context.Context, addr string) error {
 		RunHub(hubCtx, chatHub)
 		close(hubDone)
 	}()
+	defer func() {
+		stopHub()
+		<-hubDone
+		log.Println("server stopped")
+	}()
 
-	service := NewService(chatHub)
-	controller := NewController(service)
+	httpServer := &http.Server{
+		Addr:              addr,
+		Handler:           Routes(NewController(NewService(chatHub))),
+		ReadHeaderTimeout: 5 * time.Second,
+		// Request contexts end with ctx, which closes the open event streams.
+		BaseContext: func(net.Listener) context.Context { return ctx },
+	}
+
+	shutdownDone := make(chan error, 1)
+	go func() {
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+		shutdownDone <- httpServer.Shutdown(timeout)
+	}()
 
 	log.Printf("chat server listening on %s", addr)
-	err := Listen(ctx, &servermodels.Listener{Addr: addr, Controller: controller})
+	if err := httpServer.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
 
-	// Sessions done + Stop
-	stopHub()
-	<-hubDone
-	log.Println("server stopped")
-	return err
+	// Wait for the handlers to finish before the hub stops.
+	return <-shutdownDone
 }
