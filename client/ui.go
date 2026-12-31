@@ -4,9 +4,12 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"time"
 
 	"chatserver/models"
 )
+
+const pollInterval = time.Second
 
 func readInput(in io.Reader, server, user string) error {
 	scanner := bufio.NewScanner(in)
@@ -25,13 +28,17 @@ func readInput(in io.Reader, server, user string) error {
 	return scanner.Err()
 }
 
-func show(out io.Writer, message models.Message) {
-	switch message.Type {
-	case models.TypeJoin:
-		fmt.Fprintf(out, "* %s joined\n", message.User)
-	case models.TypeMsg:
-		fmt.Fprintf(out, "%s: %s\n", message.User, message.Text)
-	case models.TypeExit:
-		fmt.Fprintf(out, "* %s left\n", message.User)
+func receive(server string, out io.Writer) error {
+	seen := 0
+	for {
+		messages, err := fetch(server, seen)
+		if err != nil {
+			return err
+		}
+		for _, message := range messages {
+			fmt.Fprintf(out, "%s: %s\n", message.User, message.Text)
+		}
+		seen += len(messages)
+		time.Sleep(pollInterval)
 	}
 }
