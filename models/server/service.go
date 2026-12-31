@@ -1,5 +1,12 @@
 package server
 
+import (
+	"sync"
+
+	"chatserver/models"
+)
+
 type Service struct {
-	Hub *Hub
+	Lock     sync.Mutex
+	Messages []models.Message
 }
