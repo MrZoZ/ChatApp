@@ -12,7 +12,7 @@ A simple group chat written in Go over plain HTTP, using only the standard libra
 go run ./cmd/server
 ```
 
-It listens on port `9000`. Press Ctrl+C to stop it.
+It listens on port `9000`. Press Ctrl+C to stop it. Messages are kept in memory and are lost when it stops.
 
 ## Run the client
 
@@ -26,16 +26,10 @@ Type a message and press Enter. Type `/quit` to leave.
 
 | Request | Meaning | Success | Errors |
 |---|---|---|---|
-| `GET /events?user=alice` | alice joins and receives the chat | `200`, event stream | `400` invalid name, `409` name taken |
-| `POST /messages` with `{"user":"alice","text":"hello"}` | alice sends a message | `204` | `400` bad body, `403` not joined, `413` body over 4 KB |
+| `POST /messages` with `{"user":"alice","text":"hello"}` | alice sends a message | `204` | `400` bad or too large body |
+| `GET /messages?after=0` | read messages, skipping the first `after` | `200`, JSON array | `400` bad `after` |
 
-Each event is a `data:` line holding JSON, followed by a blank line:
-
-```
-data: {"type":"msg","user":"alice","text":"hello","time":"2026-12-29T18:00:00Z"}
-```
-
-`type` is `join`, `msg` or `exit`. Lines starting with `:` are keep-alives and can be ignored.
+The client asks for new messages once a second.
 
 ## Project layout
 
@@ -45,10 +39,9 @@ cmd/client/        command-line client
 models/            data structs shared by server and client (Message)
 models/server/     data structs used by the server
 server/            the server package, one file per job:
-  server.go          Run(ctx, addr) wires everything together
+  server.go          Run(addr) starts the HTTP server
   controller.go      HTTP routes and handlers
-  service.go         chat rules: join, send a message, leave
-  hub.go             keeps track of connected clients and broadcasts
+  service.go         stores and returns messages
 client/            client code: HTTP requests and terminal input/output
 ```
 
